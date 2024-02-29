@@ -1,0 +1,12 @@
+< test.txt, 1, id, ID >
+< test.txt, 2, id1, ID >
+< test.txt, 3, _id, ID >
+< test.txt, 4, _id1, ID >
+< test.txt, 5, identifier, ID >
+< test.txt, 6, x, ID >
+< test.txt, 7, y_1, ID >
+< test.txt, 8, _1x, ID >
+< test.txt, 9, _1_x, ID >
+< test.txt, 10, _1_y_rt, ID >
+< test.txt, 11, xyz_, ID >
+< test.txt, 12, End of File, EOFile >
