@@ -1,0 +1,21 @@
+---
+triple:          'arm64-apple-darwin'
+binary-path:     lexer
+relocations:
+  - { offsetInCU: 0x26, offset: 0x26, size: 0x8, addend: 0x0, symName: _tokenTypeToString, symObjAddr: 0x0, symBinAddr: 0x1000030C4, symSize: 0xC8 }
+  - { offsetInCU: 0x4D, offset: 0x4D, size: 0x8, addend: 0x0, symName: _keywords, symObjAddr: 0xE30, symBinAddr: 0x100008000, symSize: 0x0 }
+  - { offsetInCU: 0x78, offset: 0x78, size: 0x8, addend: 0x0, symName: _f, symBinAddr: 0x1000080B0, symSize: 0x0 }
+  - { offsetInCU: 0x27F, offset: 0x27F, size: 0x8, addend: 0x0, symName: _fileName, symBinAddr: 0x1000080B8, symSize: 0x0 }
+  - { offsetInCU: 0x294, offset: 0x294, size: 0x8, addend: 0x0, symName: _TokenReady, symBinAddr: 0x1000080AC, symSize: 0x0 }
+  - { offsetInCU: 0x2A9, offset: 0x2A9, size: 0x8, addend: 0x0, symName: _t, symBinAddr: 0x1000080C0, symSize: 0x0 }
+  - { offsetInCU: 0x367, offset: 0x367, size: 0x8, addend: 0x0, symName: _LineCount, symBinAddr: 0x1000080A8, symSize: 0x0 }
+  - { offsetInCU: 0x370, offset: 0x370, size: 0x8, addend: 0x0, symName: _tokenTypeToString, symObjAddr: 0x0, symBinAddr: 0x1000030C4, symSize: 0xC8 }
+  - { offsetInCU: 0x398, offset: 0x398, size: 0x8, addend: 0x0, symName: _isKeyword, symObjAddr: 0xE4, symBinAddr: 0x1000031A8, symSize: 0x8C }
+  - { offsetInCU: 0x3DC, offset: 0x3DC, size: 0x8, addend: 0x0, symName: _eatWS, symObjAddr: 0x170, symBinAddr: 0x100003234, symSize: 0x33C }
+  - { offsetInCU: 0x404, offset: 0x404, size: 0x8, addend: 0x0, symName: _BuildToken, symObjAddr: 0x4AC, symBinAddr: 0x100003570, symSize: 0x548 }
+  - { offsetInCU: 0x44B, offset: 0x44B, size: 0x8, addend: 0x0, symName: _InitLexer, symObjAddr: 0x9F4, symBinAddr: 0x100003AB8, symSize: 0x8C }
+  - { offsetInCU: 0x473, offset: 0x473, size: 0x8, addend: 0x0, symName: _GetNextToken, symObjAddr: 0xA80, symBinAddr: 0x100003B44, symSize: 0xD4 }
+  - { offsetInCU: 0x48C, offset: 0x48C, size: 0x8, addend: 0x0, symName: _PeekNextToken, symObjAddr: 0xB54, symBinAddr: 0x100003C18, symSize: 0xD0 }
+  - { offsetInCU: 0x4A5, offset: 0x4A5, size: 0x8, addend: 0x0, symName: _StopLexer, symObjAddr: 0xC24, symBinAddr: 0x100003CE8, symSize: 0x44 }
+  - { offsetInCU: 0x4BE, offset: 0x4BE, size: 0x8, addend: 0x0, symName: _main, symObjAddr: 0xC68, symBinAddr: 0x100003D2C, symSize: 0x110 }
+...

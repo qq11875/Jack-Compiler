@@ -1,0 +1,19 @@
+---
+triple:          'arm64-apple-darwin'
+binary-path:     lexer
+relocations:
+  - { offsetInCU: 0x26, offset: 0x26, size: 0x8, addend: 0x0, symName: _isKeyword, symObjAddr: 0x0, symBinAddr: 0x1000033A0, symSize: 0x8C }
+  - { offsetInCU: 0x4D, offset: 0x4D, size: 0x8, addend: 0x0, symName: _keywords, symObjAddr: 0xB68, symBinAddr: 0x100008000, symSize: 0x0 }
+  - { offsetInCU: 0x78, offset: 0x78, size: 0x8, addend: 0x0, symName: _f, symBinAddr: 0x1000080B0, symSize: 0x0 }
+  - { offsetInCU: 0x27F, offset: 0x27F, size: 0x8, addend: 0x0, symName: _TokenReady, symBinAddr: 0x1000080AC, symSize: 0x0 }
+  - { offsetInCU: 0x294, offset: 0x294, size: 0x8, addend: 0x0, symName: _t, symBinAddr: 0x1000080B8, symSize: 0x0 }
+  - { offsetInCU: 0x352, offset: 0x352, size: 0x8, addend: 0x0, symName: _LineCount, symBinAddr: 0x1000080A8, symSize: 0x0 }
+  - { offsetInCU: 0x35B, offset: 0x35B, size: 0x8, addend: 0x0, symName: _isKeyword, symObjAddr: 0x0, symBinAddr: 0x1000033A0, symSize: 0x8C }
+  - { offsetInCU: 0x39F, offset: 0x39F, size: 0x8, addend: 0x0, symName: _eatWS, symObjAddr: 0x8C, symBinAddr: 0x10000342C, symSize: 0x334 }
+  - { offsetInCU: 0x3C7, offset: 0x3C7, size: 0x8, addend: 0x0, symName: _BuildToken, symObjAddr: 0x3C0, symBinAddr: 0x100003760, symSize: 0x3CC }
+  - { offsetInCU: 0x40E, offset: 0x40E, size: 0x8, addend: 0x0, symName: _InitLexer, symObjAddr: 0x78C, symBinAddr: 0x100003B2C, symSize: 0x80 }
+  - { offsetInCU: 0x436, offset: 0x436, size: 0x8, addend: 0x0, symName: _GetNextToken, symObjAddr: 0x80C, symBinAddr: 0x100003BAC, symSize: 0xD4 }
+  - { offsetInCU: 0x44F, offset: 0x44F, size: 0x8, addend: 0x0, symName: _PeekNextToken, symObjAddr: 0x8E0, symBinAddr: 0x100003C80, symSize: 0xD0 }
+  - { offsetInCU: 0x468, offset: 0x468, size: 0x8, addend: 0x0, symName: _StopLexer, symObjAddr: 0x9B0, symBinAddr: 0x100003D50, symSize: 0x24 }
+  - { offsetInCU: 0x481, offset: 0x481, size: 0x8, addend: 0x0, symName: _main, symObjAddr: 0x9D4, symBinAddr: 0x100003D74, symSize: 0xEC }
+...
