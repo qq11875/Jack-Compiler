@@ -674,6 +674,7 @@ ParserInfo operand() {
     Token t = PeekNextToken();
     if (t.tp == INT || t.tp == STRING || t.tp == RESWORD && (!strcmp(t.lx, "true") || !strcmp(t.lx, "false") || !strcmp(t.lx, "null") || !strcmp(t.lx, "this"))) {
         t = GetNextToken();
+        return ParseError(t, none);
     } else if (t.tp == ID) {
         t = GetNextToken();
         t = PeekNextToken();
@@ -706,6 +707,7 @@ ParserInfo operand() {
                 return ParseError(t, closeParenExpected);
             }
         }
+        return ParseError(t, none);
     } else if (t.tp == SYMBOL && !strcmp(t.lx, "(")) {
         t = GetNextToken();
         expr();
@@ -715,6 +717,7 @@ ParserInfo operand() {
         } else {
             return ParseError(t, closeParenExpected);
         }
+        return ParseError(t, none);
     }
     return ParseError(t, syntaxError);
 }
