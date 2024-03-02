@@ -9,66 +9,62 @@
 // you can declare prototypes of parser functions below
 FILE* f;
 
-void ParseError(Token t, SyntaxErrors error) {
-    if (error) {
-        printf("Syntax Error at line %d\n", t.ln);
-        printf("Token: %s\n", t.lx);
-        printf("Next token: %s\n", PeekNextToken().lx);
-        printf("Error: %d\n", error);
-        exit(error);
-    } else {
-        printf("no error for now\n");
-    }
+ParserInfo ParseError(Token t, SyntaxErrors error) {
+    return (ParserInfo){error, t};
 }
 
-void memberDeclar();
-void classVarDeclar();
-void type();
-void subroutineDec();
-void parameterList();
-void subroutineBody();
-void stmt();
-void varDeclarStmt();
-void letStmt();
-void ifStmt();
-void whileStmt();
-void doStmt();
-void subroutineCall();
-void exprList();
-void returnStmt();
-void expr();
-void relationalExpr();
-void arithExpr();
-void term();
-void factor();
-void operand();
+ParserInfo memberDeclar();
+ParserInfo classVarDeclar();
+ParserInfo type();
+ParserInfo subroutineDec();
+ParserInfo parameterList();
+ParserInfo subroutineBody();
+ParserInfo stmt();
+ParserInfo varDeclarStmt();
+ParserInfo letStmt();
+ParserInfo ifStmt();
+ParserInfo whileStmt();
+ParserInfo doStmt();
+ParserInfo subroutineCall();
+ParserInfo exprList();
+ParserInfo returnStmt();
+ParserInfo expr();
+ParserInfo relationalExpr();
+ParserInfo arithExpr();
+ParserInfo term();
+ParserInfo factor();
+ParserInfo operand();
 
-void memberDeclar() {
+ParserInfo memberDeclar() {
     Token t = PeekNextToken();
     if (!strcmp(t.lx, "static") || !strcmp(t.lx, "field")) {
-        classVarDeclar();
+        return classVarDeclar();
     } else if (!strcmp(t.lx, "constructor") || !strcmp(t.lx, "function") || !strcmp(t.lx, "method")) {
-        subroutineDec();
+        return subroutineDec();
     } else {
-        ParseError(t, memberDeclarErr);
+        return ParseError(t, memberDeclarErr);
     }
 }
 
-void classVarDeclar() {
+ParserInfo classVarDeclar() {
+    ParserInfo pi;
     Token t = GetNextToken();
     if (!strcmp(t.lx, "static") || !strcmp(t.lx, "field")) {
         ;
     } else {
-        ParseError(t, classVarErr);
+        return ParseError(t, classVarErr);
     }
 
-    type();
+    pi = type();
+    if (pi.er != none) {
+        return pi;
+    }
 
     t = GetNextToken();
     if (t.tp == ID) {
         ;
     } else {
-        ParseError(t, idExpected);
+        return ParseError(t, idExpected);
     }
 
     t = PeekNextToken();
@@ -80,7 +76,7 @@ void classVarDeclar() {
             if (t.tp == ID) {
                 ;
             } else {
-                ParseError(t, idExpected);
+                return ParseError(t, idExpected);
             }
         }
         t = PeekNextToken();
@@ -90,76 +86,91 @@ void classVarDeclar() {
     if (t.tp == SYMBOL && !strcmp(t.lx, ";")) {
         ;
     } else {
-        ParseError(t, semicolonExpected);
+        return ParseError(t, semicolonExpected);
     }
+    return ParseError(t, none);
 }
 
-void type() {
+ParserInfo type() {
     Token t = GetNextToken();
     if (t.tp == RESWORD && (!strcmp(t.lx, "int") || !strcmp(t.lx, "char") || !strcmp(t.lx, "boolean"))) {
         ;
     } else if (t.tp == ID) {
         ;
     } else {
-        ParseError(t, illegalType);
+        return ParseError(t, illegalType);
     }
+    return ParseError(t, none);
 }
 
-void subroutineDec() {
+ParserInfo subroutineDec() {
+    ParserInfo pi;
     Token t = GetNextToken();
     if (t.tp == RESWORD && (!strcmp(t.lx, "constructor") || !strcmp(t.lx, "function") || !strcmp(t.lx, "method"))) {
         ;
     } else {
-        ParseError(t, subroutineDeclarErr);
+        return ParseError(t, subroutineDeclarErr);
     }
 
     t = PeekNextToken();
 
     if (t.tp == RESWORD && (!strcmp(t.lx, "int") || !strcmp(t.lx, "char") || !strcmp(t.lx, "boolean")) || t.tp == ID) {
-        type();
+        pi = type();
+        if (pi.er != none) {
+            return pi;
+        }
     } else if (t.tp == RESWORD && !strcmp(t.lx, "void")) {
         t = GetNextToken();  // not sure
     } else {
-        ParseError(t, illegalType);
+        return ParseError(t, illegalType);
     }
 
     t = GetNextToken();
     if (t.tp == ID) {
         ;
     } else {
-        ParseError(t, idExpected);
+        return ParseError(t, idExpected);
     }
 
     t = GetNextToken();
     if (t.tp == SYMBOL && !strcmp(t.lx, "(")) {
         ;
     } else {
-        ParseError(t, openParenExpected);
+        return ParseError(t, openParenExpected);
     }
 
     t = PeekNextToken();
     if (t.tp != EOFile && strcmp(t.lx, ")")) {
-        parameterList();
+        pi = parameterList();
+        if (pi.er != none) {
+            return pi;
+        }
     }
 
     t = GetNextToken();
     if (t.tp == SYMBOL && !strcmp(t.lx, ")")) {
         ;
     } else {
-        ParseError(t, closeParenExpected);
+        return ParseError(t, closeParenExpected);
     }
 
-    subroutineBody();
+    return subroutineBody();
 }
 
-void parameterList() {
-    type();
+ParserInfo parameterList() {
+    ParserInfo pi;
+    pi = type();
+    if (pi.er != none) {
+        return pi;
+    }
 
-    Token t = GetNextToken();
-    if (t.tp == ID) {
-        ;
-    } else {
-        ParseError(t, idExpected);
+    Token t = PeekNextToken();
+    if (!strcmp(t.lx, ")")) {
+        if (t.tp == ID) {
+            t = GetNextToken();
+        } else {
+            return ParseError(t, idExpected);
+        }
     }
 
     t = PeekNextToken();
@@ -167,72 +178,85 @@ void parameterList() {
         t = GetNextToken();
 
         if (t.tp == SYMBOL && !strcmp(t.lx, ",")) {
-            type();
+            pi = type();
+            if (pi.er != none) {
+                return pi;
+            }
             t = GetNextToken();
             if (t.tp == ID) {
                 ;
             } else {
-                ParseError(t, idExpected);
+                return ParseError(t, idExpected);
             }
         }
         t = PeekNextToken();
     }
+    return ParseError(t, none);
 }
 
-void subroutineBody() {
+ParserInfo subroutineBody() {
+    ParserInfo pi;
     Token t = GetNextToken();
     if (t.tp == SYMBOL && !strcmp(t.lx, "{")) {
         ;
     } else {
-        ParseError(t, openBraceExpected);
+        return ParseError(t, openBraceExpected);
     }
     t = PeekNextToken();
     while (t.tp != EOFile && strcmp(t.lx, "}")) {
-        stmt();
+        pi = stmt();
+        if (pi.er != none) {
+            return pi;
+        }
         t = PeekNextToken();
     }
     t = GetNextToken();
     if (t.tp == SYMBOL && !strcmp(t.lx, "}")) {
         ;
     } else {
-        ParseError(t, closeBraceExpected);
+        return ParseError(t, closeBraceExpected);
     }
+    return ParseError(t, none);
 }
 
-void stmt() {
+ParserInfo stmt() {
     Token t = PeekNextToken();
     if (!strcmp(t.lx, "var")) {
-        varDeclarStmt();
+        return varDeclarStmt();
     } else if (!strcmp(t.lx, "let")) {
-        letStmt();
+        return letStmt();
     } else if (!strcmp(t.lx, "if")) {
-        ifStmt();
+        return ifStmt();
     } else if (!strcmp(t.lx, "while")) {
-        whileStmt();
+        return whileStmt();
     } else if (!strcmp(t.lx, "do")) {
-        doStmt();
+        return doStmt();
     } else if (!strcmp(t.lx, "return")) {
-        returnStmt();
+        return returnStmt();
     } else {
-        ParseError(t, syntaxError);
+        return ParseError(t, syntaxError);
     }
 }
 
-void varDeclarStmt() {
+ParserInfo varDeclarStmt() {
+    ParserInfo pi;
     Token t = GetNextToken();
     if (!strcmp(t.lx, "var")) {
         ;
     } else {
-        ParseError(t, syntaxError);
+        return ParseError(t, syntaxError);
     }
 
-    type();
+    pi = type();
+    if (pi.er != none) {
+        return pi;
+    }
 
     t = GetNextToken();
     if (t.tp == ID) {
         ;
     } else {
-        ParseError(t, idExpected);
+        return ParseError(t, idExpected);
     }
 
     t = PeekNextToken();
@@ -244,7 +268,7 @@ void varDeclarStmt() {
             if (t.tp == ID) {
                 ;
             } else {
-                ParseError(t, idExpected);
+                return ParseError(t, idExpected);
             }
         }
         t = PeekNextToken();
@@ -254,34 +278,39 @@ void varDeclarStmt() {
     if (t.tp == SYMBOL && !strcmp(t.lx, ";")) {
         ;
     } else {
-        ParseError(t, semicolonExpected);
+        return ParseError(t, semicolonExpected);
     }
+    return ParseError(t, none);
 }
 
-void letStmt() {
+ParserInfo letStmt() {
+    ParserInfo pi;
     Token t = GetNextToken();
     if (!strcmp(t.lx, "let")) {
         ;
     } else {
-        ParseError(t, syntaxError);
+        return ParseError(t, syntaxError);
     }
 
     t = GetNextToken();
     if (t.tp == ID) {
         ;
     } else {
-        ParseError(t, idExpected);
+        return ParseError(t, idExpected);
     }
 
     t = PeekNextToken();
     if (!strcmp(t.lx, "[")) {
         t = GetNextToken();
-        expr();
+        pi = expr();
+        if (pi.er != none) {
+            return pi;
+        }
         t = GetNextToken();
         if (t.tp == SYMBOL && !strcmp(t.lx, "]")) {
             ;
         } else {
-            ParseError(t, closeBracketExpected);
+            return ParseError(t, closeBracketExpected);
         }
     }
 
@@ -289,54 +318,64 @@ void letStmt() {
     if (t.tp == SYMBOL && !strcmp(t.lx, "=")) {
         ;
     } else {
-        ParseError(t, equalExpected);
+        return ParseError(t, equalExpected);
     }
 
-    expr();
+    pi = expr();
+    if (pi.er != none) {
+        return pi;
+    }
 
     t = GetNextToken();
     if (t.tp == SYMBOL && !strcmp(t.lx, ";")) {
         ;
     } else {
-        printf("3\n");
-        ParseError(t, semicolonExpected);
+        return ParseError(t, semicolonExpected);
     }
+    return ParseError(t, none);
 }
 
-void ifStmt() {
+ParserInfo ifStmt() {
+    ParserInfo pi;
     Token t = GetNextToken();
     if (!strcmp(t.lx, "if")) {
         ;
     } else {
-        ParseError(t, syntaxError);
+        return ParseError(t, syntaxError);
     }
 
     t = GetNextToken();
     if (t.tp == SYMBOL && !strcmp(t.lx, "(")) {
         ;
     } else {
-        ParseError(t, openParenExpected);
+        return ParseError(t, openParenExpected);
     }
 
-    expr();
+    pi = expr();
+    if (pi.er != none) {
+        return pi;
+    }
 
     t = GetNextToken();
     if (t.tp == SYMBOL && !strcmp(t.lx, ")")) {
         ;
     } else {
-        ParseError(t, closeParenExpected);
+        return ParseError(t, closeParenExpected);
     }
 
     t = GetNextToken();
     if (t.tp == SYMBOL && !strcmp(t.lx, "{")) {
         ;
     } else {
-        ParseError(t, openBraceExpected);
+        return ParseError(t, openBraceExpected);
     }
 
     t = PeekNextToken();
     while (t.tp != EOFile && strcmp(t.lx, "}")) {
-        stmt();
+        pi = stmt();
+        if (pi.er != none) {
+            return pi;
+        }
         t = PeekNextToken();
     }
 
@@ -344,7 +383,7 @@ void ifStmt() {
     if (t.tp == SYMBOL && !strcmp(t.lx, "}")) {
         ;
     } else {
-        ParseError(t, closeBraceExpected);
+        return ParseError(t, closeBraceExpected);
     }
 
     t = PeekNextToken();
@@ -353,19 +392,22 @@ void ifStmt() {
         if (t.tp == RESWORD && !strcmp(t.lx, "else")) {
             ;
         } else {
-            ParseError(t, syntaxError);
+            return ParseError(t, syntaxError);
         }
 
         t = GetNextToken();
         if (t.tp == SYMBOL && !strcmp(t.lx, "{")) {
             ;
         } else {
-            ParseError(t, openBraceExpected);
+            return ParseError(t, openBraceExpected);
         }
 
         t = PeekNextToken();
         while (t.tp != EOFile && strcmp(t.lx, "}")) {
-            stmt();
+            pi = stmt();
+            if (pi.er != none) {
+                return pi;
+            }
             t = PeekNextToken();
         }
 
@@ -373,45 +415,50 @@ void ifStmt() {
         if (t.tp == SYMBOL && !strcmp(t.lx, "}")) {
             ;
         } else {
-            ParseError(t, closeBraceExpected);
+            return ParseError(t, closeBraceExpected);
         }
     }
+    return ParseError(t, none);
 }
 
-void whileStmt() {
+ParserInfo whileStmt() {
+    ParserInfo pi;
     Token t = GetNextToken();
     if (!strcmp(t.lx, "while")) {
         ;
     } else {
-        ParseError(t, syntaxError);
+        return ParseError(t, syntaxError);
     }
 
     t = GetNextToken();
     if (t.tp == SYMBOL && !strcmp(t.lx, "(")) {
         ;
     } else {
-        ParseError(t, openParenExpected);
+        return ParseError(t, openParenExpected);
     }
 
-    expr();
+    pi = expr();
 
     t = GetNextToken();
     if (t.tp == SYMBOL && !strcmp(t.lx, ")")) {
         ;
     } else {
-        ParseError(t, closeParenExpected);
+        return ParseError(t, closeParenExpected);
     }
 
     t = GetNextToken();
     if (t.tp == SYMBOL && !strcmp(t.lx, "{")) {
         ;
     } else {
-        ParseError(t, openBraceExpected);
+        return ParseError(t, openBraceExpected);
     }
 
     t = PeekNextToken();
     while (t.tp != EOFile && strcmp(t.lx, "}")) {
-        stmt();
+        pi = stmt();
+        if (pi.er != none) {
+            return pi;
+        }
         t = PeekNextToken();
     }
 
@@ -419,34 +466,41 @@ void whileStmt() {
     if (t.tp == SYMBOL && !strcmp(t.lx, "}")) {
         ;
     } else {
-        ParseError(t, closeBraceExpected);
+        return ParseError(t, closeBraceExpected);
     }
+    return ParseError(t, none);
 }
 
-void doStmt() {
+ParserInfo doStmt() {
+    ParserInfo pi;
     Token t = GetNextToken();
     if (!strcmp(t.lx, "do")) {
         ;
     } else {
-        ParseError(t, syntaxError);
+        return ParseError(t, syntaxError);
     }
 
-    subroutineCall();
+    pi = subroutineCall();
+    if (pi.er != none) {
+        return pi;
+    }
 
     t = GetNextToken();
     if (t.tp == SYMBOL && !strcmp(t.lx, ";")) {
         ;
     } else {
-        ParseError(t, semicolonExpected);
+        return ParseError(t, semicolonExpected);
     }
+    return ParseError(t, none);
 }
 
-void subroutineCall() {
+ParserInfo subroutineCall() {
+    ParserInfo pi;
     Token t = GetNextToken();
     if (t.tp == ID) {
         ;
     } else {
-        ParseError(t, idExpected);
+        return ParseError(t, idExpected);
     }
 
     t = PeekNextToken();
@@ -455,14 +509,14 @@ void subroutineCall() {
         if (t.tp == SYMBOL && !strcmp(t.lx, ".")) {
             ;
         } else {
-            ParseError(t, syntaxError);
+            return ParseError(t, syntaxError);
         }
 
         t = GetNextToken();
         if (t.tp == ID) {
             ;
         } else {
-            ParseError(t, idExpected);
+            return ParseError(t, idExpected);
         }
     }
 
@@ -470,101 +524,155 @@ void subroutineCall() {
     if (t.tp == SYMBOL && !strcmp(t.lx, "(")) {
         ;
     } else {
-        ParseError(t, openParenExpected);
+        return ParseError(t, openParenExpected);
     }
-    exprList();
+    pi = exprList();
+    if (pi.er != none) {
+        return pi;
+    }
     t = GetNextToken();
     if (t.tp == SYMBOL && !strcmp(t.lx, ")")) {
         ;
     } else {
-        ParseError(t, closeParenExpected);
+        return ParseError(t, closeParenExpected);
     }
+    return ParseError(t, none);
 }
 
-void exprList() {
-    expr();
+ParserInfo exprList() {
+    ParserInfo pi;
+    pi = expr();
     Token t = PeekNextToken();
     while (!strcmp(t.lx, ",")) {
         t = GetNextToken();
-        expr();
+        pi = expr();
+        if (pi.er != none) {
+            return pi;
+        }
         t = PeekNextToken();
     }
+    return ParseError(t, none);
 }
 
-void returnStmt() {
+ParserInfo returnStmt() {
+    ParserInfo pi;
     Token t = GetNextToken();
     if (!strcmp(t.lx, "return")) {
         ;
     } else {
-        ParseError(t, syntaxError);
+        return ParseError(t, syntaxError);
     }
 
     t = PeekNextToken();
     if (t.tp != EOFile && strcmp(t.lx, ";")) {
-        expr();
+        pi = expr();
+        if (pi.er != none) {
+            return pi;
+        }
     }
 
     t = GetNextToken();
     if (t.tp == SYMBOL && !strcmp(t.lx, ";")) {
         ;
     } else {
-        ParseError(t, semicolonExpected);
+        return ParseError(t, semicolonExpected);
     }
+    return ParseError(t, none);
 }
 
-void expr() {
-    relationalExpr();
+ParserInfo expr() {
+    ParserInfo pi;
+    pi = relationalExpr();
+    if (pi.er != none) {
+        return pi;
+    }
     Token t = PeekNextToken();
     if (!strcmp(t.lx, "&") || !strcmp(t.lx, "|")) {
         t = GetNextToken();
-        relationalExpr();
+        pi = relationalExpr();
+        if (pi.er != none) {
+            return pi;
+        }
         t = PeekNextToken();
     }
+    return ParseError(t, none);
 }
 
-void relationalExpr() {
-    arithExpr();
+ParserInfo relationalExpr() {
+    ParserInfo pi;
+    pi = arithExpr();
+    if (pi.er != none) {
+        return pi;
+    }
 
     Token t = PeekNextToken();
     while (t.tp == SYMBOL && (!strcmp(t.lx, "<") || !strcmp(t.lx, ">") || !strcmp(t.lx, "="))) {
         t = GetNextToken();
-        arithExpr();
+        pi = arithExpr();
+        if (pi.er != none) {
+            return pi;
+        }
         t = PeekNextToken();
     }
+    return ParseError(t, none);
 }
 
-void arithExpr() {
-    term();
+ParserInfo arithExpr() {
+    ParserInfo pi;
+    pi = term();
+    if (pi.er != none) {
+        return pi;
+    }
     Token t = PeekNextToken();
     while (t.tp == SYMBOL && (!strcmp(t.lx, "+") || !strcmp(t.lx, "-"))) {
         t = GetNextToken();
-        term();
+        pi = term();
+        if (pi.er != none) {
+            return pi;
+        }
         t = PeekNextToken();
     }
+    return ParseError(t, none);
 }
 
-void term() {
-    factor();
+ParserInfo term() {
+    ParserInfo pi;
+    pi = factor();
+    if (pi.er != none) {
+        return pi;
+    }
 
     Token t = PeekNextToken();
     while (t.tp == SYMBOL && (!strcmp(t.lx, "*") || !strcmp(t.lx, "/"))) {
         t = GetNextToken();
-        factor();
+        pi = factor();
+        if (pi.er != none) {
+            return pi;
+        }
         t = PeekNextToken();
     }
+    return ParseError(t, none);
 }
 
-void factor() {
+ParserInfo factor() {
+    ParserInfo pi;
     Token t = PeekNextToken();
     if (!strcmp(t.lx, "-") || !strcmp(t.lx, "~")) {
         t = GetNextToken();
-        operand();
+        pi = operand();
+        if (pi.er != none) {
+            return pi;
+        }
     } else {
-        operand();
+        pi = operand();
+        if (pi.er != none) {
+            return pi;
+        }
     }
+    return ParseError(t, none);
 }
 
-void operand() {
+ParserInfo operand() {
     Token t = PeekNextToken();
     if (t.tp == INT || t.tp == STRING || t.tp == RESWORD && (!strcmp(t.lx, "true") || !strcmp(t.lx, "false") || !strcmp(t.lx, "null") || !strcmp(t.lx, "this"))) {
         t = GetNextToken();
@@ -577,7 +685,7 @@ void operand() {
             if (t.tp == ID) {
                 ;
             } else {
-                ParseError(t, idExpected);
+                return ParseError(t, idExpected);
             }
             t = PeekNextToken();
         }
@@ -588,7 +696,7 @@ void operand() {
             if (t.tp == SYMBOL && !strcmp(t.lx, "]")) {
                 ;
             } else {
-                ParseError(t, closeBracketExpected);
+                return ParseError(t, closeBracketExpected);
             }
         } else if (!strcmp(t.lx, "(")) {
             t = GetNextToken();
@@ -597,7 +705,7 @@ void operand() {
             if (t.tp == SYMBOL && !strcmp(t.lx, ")")) {
                 ;
             } else {
-                ParseError(t, closeParenExpected);
+                return ParseError(t, closeParenExpected);
             }
         }
     } else if (t.tp == SYMBOL && !strcmp(t.lx, "(")) {
@@ -607,9 +715,10 @@ void operand() {
         if (t.tp == SYMBOL && !strcmp(t.lx, ")")) {
             ;
         } else {
-            ParseError(t, closeParenExpected);
+            return ParseError(t, closeParenExpected);
         }
     }
+    return ParseError(t, none);
 }
 
 int InitParser(char* file_name) {
@@ -631,26 +740,29 @@ ParserInfo Parse() {
     if (t.tp == RESWORD && !strcmp(t.lx, "class")) {
         ;
     } else {
-        ParseError(t, classExpected);
+        return ParseError(t, classExpected);
     }
 
     t = GetNextToken();
     if (t.tp == ID) {
         ;
     } else {
-        ParseError(t, idExpected);
+        return ParseError(t, idExpected);
     }
 
     t = GetNextToken();
     if (t.tp == SYMBOL && !strcmp(t.lx, "{")) {
         ;
     } else {
-        ParseError(t, openBraceExpected);
+        return ParseError(t, openBraceExpected);
     }
 
     t = PeekNextToken();
     while (t.tp != EOFile && strcmp(t.lx, "}")) {
-        memberDeclar();
+        pi = memberDeclar();
+        if (pi.er != none) {
+            return pi;
+        }
         t = PeekNextToken();
     }
 
@@ -658,14 +770,14 @@ ParserInfo Parse() {
     if (t.tp == SYMBOL && !strcmp(t.lx, "}")) {
         ;
     } else {
-        ParseError(t, closeBraceExpected);
+        return ParseError(t, closeBraceExpected);
     }
 
     t = GetNextToken();
     if (t.tp == EOFile) {
         ;
     } else {
-        ParseError(t, syntaxError);
+        return ParseError(t, syntaxError);
     }
 
     pi.er = none;
