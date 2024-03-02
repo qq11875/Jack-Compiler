@@ -1,0 +1,6 @@
+1
+see a )
+Syntax Error at line 38
+Token: {
+Next token: do
+Error: 9

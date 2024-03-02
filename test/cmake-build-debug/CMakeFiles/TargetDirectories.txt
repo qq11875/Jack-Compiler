@@ -1,0 +1,3 @@
+/Users/chinkiuyeung/Desktop/C Programming/Year2_Sem2/COMP2932/COMP2932-Compiler/test/cmake-build-debug/CMakeFiles/test.dir
+/Users/chinkiuyeung/Desktop/C Programming/Year2_Sem2/COMP2932/COMP2932-Compiler/test/cmake-build-debug/CMakeFiles/edit_cache.dir
+/Users/chinkiuyeung/Desktop/C Programming/Year2_Sem2/COMP2932/COMP2932-Compiler/test/cmake-build-debug/CMakeFiles/rebuild_cache.dir
