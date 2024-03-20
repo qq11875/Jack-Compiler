@@ -23,26 +23,7 @@ Date Work Commenced:
 #define numberOfKeywords 21
 #define numberOfSymbols 19
 
-char* tokenTypeToString(int type) {
-    switch (type) {
-        case 0:
-            return "RESWORD";
-        case 1:
-            return "ID";
-        case 2:
-            return "INT";
-        case 3:
-            return "SYMBOL";
-        case 4:
-            return "STRING";
-        case 5:
-            return "EOFile";
-        case 6:
-            return "ERR";
-    }
 
-    return "ERR";
-}
 
 // YOU CAN ADD YOUR OWN FUNCTIONS, DECLARATIONS AND VARIABLES HERE
 const char* keywords[numberOfKeywords] = {"class", "field", "int", "char", "boolean", "constructor", "let", "do", "if", "else", "while", "return",
@@ -290,22 +271,22 @@ int StopLexer() {
     return 0;
 }
 
-// do not remove the next line
-#ifndef TEST
-int main(int argc, char* argv[]) {
-    // implement your main function here
-    // NOTE: the autograder will not use your main function
+// // do not remove the next line
+// #ifndef TEST
+// int main(int argc, char* argv[]) {
+//     // implement your main function here
+//     // NOTE: the autograder will not use your main function
 
-    InitLexer(argv[1]);
-    Token t = GetNextToken();
-    while (t.tp != ERR && t.tp != EOFile) {
-        printf("<%s, %u, %s, %s>\n", argv[1], t.ln, t.lx, tokenTypeToString(t.tp));
-        t = GetNextToken();
-    }
-    printf("<%s, %u, %s, %s>\n", argv[1], t.ln, t.lx, tokenTypeToString(t.tp));
-    StopLexer();
+//     InitLexer(argv[1]);
+//     Token t = GetNextToken();
+//     while (t.tp != ERR && t.tp != EOFile) {
+//         printf("<%s, %u, %s, %s>\n", argv[1], t.ln, t.lx, tokenTypeToString(t.tp));
+//         t = GetNextToken();
+//     }
+//     printf("<%s, %u, %s, %s>\n", argv[1], t.ln, t.lx, tokenTypeToString(t.tp));
+//     StopLexer();
 
-    return 0;
-}
-// do not remove the next line
-#endif
+//     return 0;
+// }
+// // do not remove the next line
+// #endif

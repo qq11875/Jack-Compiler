@@ -1,0 +1,17 @@
+! this is a program written in the banana language, i.e. Minionese.
+! comments are coloured in green and keywords are in blue.
+bello ! every program must start with the keyword bello (means hello in Minionese)
+! first, let us declare the minions of the program.
+minion bob: banana ! declares minion bob who stores bananas in his tummy
+minion kevin: gelato ! kevin stores gelato in his tummy
+minion stuart: bapple ! stuart stores apples
+! some assignment statements
+bob @ 31b ! bob stores (swallows) 31 bananas in his tummy
+stuart @ 3p *2 ! stuart swallows 6 apples, suffix p after integers is for apples
+kevin@ bob+ stuart* 2 +2p ! kevin swallows bob and two stuarts plus two more apples
+
+bee do 100 ! repeat the following statements 100 times
+kevin @ kevin * 2 ! whip the gelato
+stopa
+para tu kevin
+bank yu
