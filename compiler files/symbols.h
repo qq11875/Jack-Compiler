@@ -6,6 +6,8 @@
 
 // define your own types and function prototypes for the symbol table(s) module below
 
+
+
 // DataTypes
 typedef enum { intType,
                charType,
@@ -25,6 +27,12 @@ typedef enum { staticKind,
                argKind,
                varKind,
                noneKind } Kinds;
+
+// Method token
+typedef struct {
+    Token tk;
+    char className[128];
+} MethodToBeChecked;
 
 // Symbol table
 typedef struct symbol {
@@ -50,7 +58,8 @@ typedef struct classSymbol {
     int nm;  // number of methods in the class table
 } classSymbol;
 
-void InsertMethodToBeChecked(Token t);
+char* getSymbolType(char* name, char* methodName, char* className);
+void InsertMethodToBeChecked(Token t, char* className);
 ParserInfo checkMethodToBeChecked();
 void InsertClass(char* name);
 void InsertMethod(char* methodName, char* className);

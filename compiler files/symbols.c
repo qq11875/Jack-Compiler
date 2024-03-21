@@ -20,14 +20,44 @@ Date Work Commenced:
 #include <stdio.h>
 #include <string.h>
 
+// Jack Library
+const char* JackLibrary[] = {"Math", "String", "Array", "Output", "Screen", "Keyboard", "Memory", "Sys"};
+
+// Jack Library Functions
+const char* MathFunctions[] = {"abs", "multiply", "divide", "max", "min", "sqrt"};
+const char* StringFunctions[] = {"new", "dispose", "length", "charAt", "setCharAt", "append", "erase", "intValue", "setInt", "backSpace"};
+const char* ArrayFunctions[] = {"new", "dispose", "length", "charAt", "setCharAt", "append", "erase", "intValue", "setInt", "backSpace"};
+const char* OutputFunctions[] = {"moveCursor", "printChar", "printString", "printInt", "println", "backSpace"};
+const char* ScreenFunctions[] = {"clearScreen", "setColor", "drawPixel", "drawLine", "drawRectangle", "drawCircle", "drawTriangle"};
+const char* KeyboardFunctions[] = {"keyPressed", "readChar", "readLine", "readInt"};
+const char* MemoryFunctions[] = {"peek", "poke", "alloc", "deAlloc"};
+const char* SysFunctions[] = {"halt", "error", "wait", "output", "input"};
+
 classSymbol St[100];  // class symbol table
 int ns;               // number of symbols in the class table
 int addressCounter;   // address counter
 
-Token methodToBeChecked[128];
+MethodToBeChecked methodToBeChecked[128];
 int methodToBeCheckedCounter = 0;
 
-void InsertMethodToBeChecked(Token t) {
+char* getSymbolType(char* name, char* methodName, char* className) {
+    int classIndex = FindClass(className);
+    int methodIndex = FindMethod(className, methodName);
+
+    int symbolIndex = FindMethodSymbol(name, methodName, className);
+    if (symbolIndex != -1) {
+        return St[classIndex].methods[methodIndex].symbols[symbolIndex].type;
+    }
+
+    symbolIndex = FindClassSymbol(name, className);
+    if (symbolIndex != -1) {
+        return St[classIndex].symbols[symbolIndex].type;
+    }
+
+    return "";
+}
+
+void InsertMethodToBeChecked(Token t, char* className) {
     Token tk;
     tk.ec = t.ec;
     strcpy(tk.fl, t.fl);
@@ -35,16 +65,17 @@ void InsertMethodToBeChecked(Token t) {
     strcpy(tk.lx, t.lx);
     tk.tp = t.tp;
 
-    methodToBeChecked[methodToBeCheckedCounter] = tk;
+    methodToBeChecked[methodToBeCheckedCounter].tk = tk;
+    strcpy(methodToBeChecked[methodToBeCheckedCounter].className, className);
     methodToBeCheckedCounter++;
 }
 
 ParserInfo checkMethodToBeChecked() {
-    // printf("checking method to be checked\n");
-    // printf("methodToBeCheckedCounter: %d\n", methodToBeCheckedCounter);
-    // for (int i = 0; i < methodToBeCheckedCounter; i++) {
-    //     printf("methodToBeChecked[%d]: %s\n", i, methodToBeChecked[i].lx);
-    // }
+    printf("checking method to be checked\n");
+    printf("methodToBeCheckedCounter: %d\n", methodToBeCheckedCounter);
+    for (int i = 0; i < methodToBeCheckedCounter; i++) {
+        printf("methodToBeChecked[%d]: %s\n", i, methodToBeChecked[i].tk.lx);
+    }
     ParserInfo pi;
     if (methodToBeCheckedCounter == 0) {
         pi.er = none;
@@ -52,20 +83,152 @@ ParserInfo checkMethodToBeChecked() {
     }
 
     for (int i = 0; i < methodToBeCheckedCounter; i++) {
-        pi.tk = methodToBeChecked[i];
+        printf("i is %d\n", i);
+        pi.tk = methodToBeChecked[i].tk;
         pi.er = undecIdentifier;
-        for (int j = 0; j < ns; j++) {
-            if (!strcmp(St[j].name, methodToBeChecked[i].lx)) {
-                pi.er = none;
-                break;
+
+        if (!strcmp(methodToBeChecked[i].className, "")) {
+            printf("path 1\n");
+            // printf("methodToBeChecked[%d].className: %s\n", i, methodToBeChecked[i].className);
+            for (int j = 0; j < ns; j++) {
+                if (!strcmp(St[j].name, methodToBeChecked[i].tk.lx)) {
+                    pi.er = none;
+                    break;
+                }
+                for (int k = 0; k < sizeof(JackLibrary) / sizeof(char*); k++) {
+                    if (!strcmp(JackLibrary[k], methodToBeChecked[i].tk.lx)) {
+                        pi.er = none;
+                        break;
+                    }
+                }
+                for (int k = 0; k < St[j].nm; k++) {
+                    // printf("St[%d].methods[%d].name: %s\n", j, k, St[j].methods[k].name);
+                    if (!strcmp(St[j].methods[k].name, methodToBeChecked[i].tk.lx)) {
+                        pi.er = none;
+                        break;
+                    }
+                }
             }
-            for (int k = 0; k < St[j].nm; k++) {
-                if (!strcmp(St[j].methods[k].name, methodToBeChecked[i].lx)) {
+        } else {
+            if (!strcmp("Math", methodToBeChecked[i].className)) {
+                for (int j = 0; j < sizeof(MathFunctions) / sizeof(char*); j++) {
+                    if (!strcmp(MathFunctions[j], methodToBeChecked[i].tk.lx)) {
+                        pi.er = none;
+                        break;
+                    }
+                }
+                if (pi.er != none) {
+                    return pi;
+                } else {
+                    continue;
+                }
+            }
+            if (!strcmp("String", methodToBeChecked[i].className)) {
+                for (int j = 0; j < sizeof(StringFunctions) / sizeof(char*); j++) {
+                    if (!strcmp(StringFunctions[j], methodToBeChecked[i].tk.lx)) {
+                        pi.er = none;
+                        break;
+                    }
+                }
+                if (pi.er != none) {
+                    return pi;
+                } else {
+                    continue;
+                }
+            }
+            if (!strcmp("Array", methodToBeChecked[i].className)) {
+                for (int j = 0; j < sizeof(ArrayFunctions) / sizeof(char*); j++) {
+                    if (!strcmp(ArrayFunctions[j], methodToBeChecked[i].tk.lx)) {
+                        pi.er = none;
+                        break;
+                    }
+                }
+                if (pi.er != none) {
+                    return pi;
+                } else {
+                    continue;
+                }
+            }
+            if (!strcmp("Output", methodToBeChecked[i].className)) {
+                for (int j = 0; j < sizeof(OutputFunctions) / sizeof(char*); j++) {
+                    if (!strcmp(OutputFunctions[j], methodToBeChecked[i].tk.lx)) {
+                        pi.er = none;
+                        break;
+                    }
+                }
+                if (pi.er != none) {
+                    return pi;
+                } else {
+                    continue;
+                }
+            }
+            if (!strcmp("Screen", methodToBeChecked[i].className)) {
+                for (int j = 0; j < sizeof(ScreenFunctions) / sizeof(char*); j++) {
+                    if (!strcmp(ScreenFunctions[j], methodToBeChecked[i].tk.lx)) {
+                        pi.er = none;
+                        break;
+                    }
+                }
+                if (pi.er != none) {
+                    return pi;
+                } else {
+                    continue;
+                }
+            }
+            if (!strcmp("Keyboard", methodToBeChecked[i].className)) {
+                for (int j = 0; j < sizeof(KeyboardFunctions) / sizeof(char*); j++) {
+                    if (!strcmp(KeyboardFunctions[j], methodToBeChecked[i].tk.lx)) {
+                        pi.er = none;
+                        break;
+                    }
+                }
+                if (pi.er != none) {
+                    return pi;
+                } else {
+                    continue;
+                }
+            }
+            if (!strcmp("Memory", methodToBeChecked[i].className)) {
+                for (int j = 0; j < sizeof(MemoryFunctions) / sizeof(char*); j++) {
+                    if (!strcmp(MemoryFunctions[j], methodToBeChecked[i].tk.lx)) {
+                        pi.er = none;
+                        break;
+                    }
+                }
+                if (pi.er != none) {
+                    return pi;
+                } else {
+                    continue;
+                }
+            }
+            if (!strcmp("Sys", methodToBeChecked[i].className)) {
+                for (int j = 0; j < sizeof(SysFunctions) / sizeof(char*); j++) {
+                    if (!strcmp(SysFunctions[j], methodToBeChecked[i].tk.lx)) {
+                        pi.er = none;
+                        break;
+                    }
+                }
+                if (pi.er != none) {
+                    return pi;
+                } else {
+                    continue;
+                }
+            }
+
+            printf("path 2\n");
+            printf("methodToBeChecked[%d].className: %s\n", i, methodToBeChecked[i].className);
+            int classIndex = FindClass(methodToBeChecked[i].className);
+            printf("classIndex: %d\n", classIndex);
+            printf("methodToBeChecked[%d].tk.lx: %s\n", i, methodToBeChecked[i].tk.lx);
+
+            for (int j = 0; j < St[classIndex].nm; j++) {
+                if (!strcmp(St[classIndex].methods[j].name, methodToBeChecked[i].tk.lx)) {
                     pi.er = none;
                     break;
                 }
             }
         }
+
         if (pi.er != none) {
             return pi;
         }

@@ -69,6 +69,7 @@ ParserInfo compile(char *dir_name) {
                     return p;
                 }
             }
+            PrintAllSymbols();
         }
         closedir(d);
     }

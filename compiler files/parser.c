@@ -105,6 +105,9 @@ ParserInfo classVarDeclar(char* className) {
     }
 
     Type type = getType(pi.tk.lx);
+    if (type.type == classType) {
+        InsertMethodToBeChecked(pi.tk, "");
+    }
 
     t = GetNextToken();
     if (t.tp == ID) {
@@ -118,7 +121,6 @@ ParserInfo classVarDeclar(char* className) {
     }
 
     InsertClassSymbol(t.lx, type.name, kind, className);
-    PrintAllSymbols();
 
     t = PeekNextToken();
     if (t.tp == ERR) {
@@ -200,7 +202,7 @@ ParserInfo subroutineDec(char* className) {
         if (pi.er != none) {
             return pi;
         }
-        
+
         Type = getType(t.lx);
 
     } else if (t.tp == RESWORD && !strcmp(t.lx, "void")) {
@@ -794,10 +796,13 @@ ParserInfo subroutineCall(char* methodName, char* className) {
     } else {
         return ParseError(t, idExpected);
     }
-    InsertMethodToBeChecked(t);
+
+    InsertMethodToBeChecked(t, "");
     // if (FindMethodSymbol(t.lx, methodName, className) == -1 && FindClassSymbol(t.lx, className) == -1) {
-    //     return ParseError(t, undecIdentifier);
     // }
+
+    char toBeCheckedClassName[128];
+    strcpy(toBeCheckedClassName, t.lx);
 
     t = PeekNextToken();
     if (t.tp == ERR) {
@@ -824,7 +829,7 @@ ParserInfo subroutineCall(char* methodName, char* className) {
             return ParseError(t, idExpected);
         }
 
-        InsertMethodToBeChecked(t);
+        InsertMethodToBeChecked(t, toBeCheckedClassName);
 
         // if (FindMethodSymbol(t.lx, methodName, className) == -1 && FindClassSymbol(t.lx, className) == -1) {
         //     return ParseError(t, undecIdentifier);
@@ -1066,9 +1071,19 @@ ParserInfo operand(char* methodName, char* className) {
             return ParseError(t, lexerErr);
         }
 
+        char methodToBeCheckedClassName[128];
         if (FindMethodSymbol(t.lx, methodName, className) == -1 && FindClassSymbol(t.lx, className) == -1) {
-            return ParseError(t, undecIdentifier);
+            // return ParseError(t, undecIdentifier);
+            InsertMethodToBeChecked(t, "");
+            strcpy(methodToBeCheckedClassName, t.lx);
+        } else {
+            strcpy(methodToBeCheckedClassName, getSymbolType(t.lx, methodName, className));
         }
+
+        // strcpy(methodToBeCheckedClassName, getSymbolType(t.lx, methodName, className));
+        // printf("methodName: %s\n", methodName);
+        // printf("className: %s\n", className);
+        // printf("methodToBeCheckedClassName: %s\n", methodToBeCheckedClassName);
 
         t = PeekNextToken();
         if (t.tp == ERR) {
@@ -1084,12 +1099,13 @@ ParserInfo operand(char* methodName, char* className) {
                 return ParseError(t, lexerErr);
             }
             if (t.tp == ID) {
-                if (FindMethodSymbol(t.lx, methodName, className) == -1 && FindClassSymbol(t.lx, className) == -1) {
-                    return ParseError(t, undecIdentifier);
-                };
+                ;
             } else {
                 return ParseError(t, idExpected);
             }
+
+            InsertMethodToBeChecked(t, methodToBeCheckedClassName);
+
             t = PeekNextToken();
             if (t.tp == ERR) {
                 return ParseError(t, lexerErr);
