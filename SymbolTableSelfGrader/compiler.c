@@ -59,7 +59,6 @@ ParserInfo compile(char *dir_name) {
                 char file_path[1024];
                 snprintf(file_path, sizeof(file_path), "%s/%s", dir_name, dir->d_name);
 
-                printf("Compiling file: %s\n", file_path);
                 InitLexer(file_path);
 
                 p = Parse();
@@ -69,7 +68,7 @@ ParserInfo compile(char *dir_name) {
                     return p;
                 }
             }
-            PrintAllSymbols();
+            // PrintAllSymbols();
         }
         closedir(d);
     }
@@ -85,7 +84,6 @@ ParserInfo compile(char *dir_name) {
 
 int StopCompiler() {
     // PrintAllSymbols();
-    printf("\n\n\n\n\n");
     return 1;
 }
 
@@ -105,7 +103,7 @@ int main() {
     printf("Initiating compiler...\n");
     InitCompiler();
     printf("Compiling...\n");
-    ParserInfo p = compile("UNDECLAR_SUB");
+    ParserInfo p = compile("Pong");
     printf("Printing error...\n");
     PrintError(p);
     printf("Stopping compiler...\n");

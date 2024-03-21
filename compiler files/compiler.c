@@ -20,6 +20,15 @@ Date Work Commenced:
 #include <stdio.h>
 #include <string.h>
 
+void generateVMFile(char *dir_name, char *file_name) {
+    printf("Generating VM file...\n");
+    char vm_file_path[1024];
+    snprintf(vm_file_path, sizeof(vm_file_path), "%s/%s.vm", dir_name, file_name);
+    printf("vm_file_path: %s\n", vm_file_path);
+    FILE *vm_file = fopen(vm_file_path, "w");
+    fclose(vm_file);
+}
+
 int InitCompiler() {
     InitSymbolTable();
 
@@ -59,7 +68,6 @@ ParserInfo compile(char *dir_name) {
                 char file_path[1024];
                 snprintf(file_path, sizeof(file_path), "%s/%s", dir_name, dir->d_name);
 
-                printf("Compiling file: %s\n", file_path);
                 InitLexer(file_path);
 
                 p = Parse();
@@ -69,7 +77,7 @@ ParserInfo compile(char *dir_name) {
                     return p;
                 }
             }
-            PrintAllSymbols();
+            // PrintAllSymbols();
         }
         closedir(d);
     }
@@ -79,13 +87,20 @@ ParserInfo compile(char *dir_name) {
         return p;
     }
 
+    generateVMFile(dir_name, "Main");
     p.er = none;
     return p;
 }
 
 int StopCompiler() {
     // PrintAllSymbols();
+
+    // create compiled files
+    // create .vm files
+
+    printf("Stopping compiler...\n");
     printf("\n\n\n\n\n");
+
     return 1;
 }
 
@@ -105,7 +120,7 @@ int main() {
     printf("Initiating compiler...\n");
     InitCompiler();
     printf("Compiling...\n");
-    ParserInfo p = compile("UNDECLAR_SUB");
+    ParserInfo p = compile("Pong");
     printf("Printing error...\n");
     PrintError(p);
     printf("Stopping compiler...\n");

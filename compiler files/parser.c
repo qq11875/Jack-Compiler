@@ -8,7 +8,7 @@
 #include "symbols.h"
 
 // you can declare prototypes of parser functions below
-FILE* f;
+FILE* f1;
 
 ParserInfo ParseError(Token t, SyntaxErrors error) {
     return (ParserInfo){error, t};
@@ -797,12 +797,19 @@ ParserInfo subroutineCall(char* methodName, char* className) {
         return ParseError(t, idExpected);
     }
 
-    InsertMethodToBeChecked(t, "");
-    // if (FindMethodSymbol(t.lx, methodName, className) == -1 && FindClassSymbol(t.lx, className) == -1) {
-    // }
+    // InsertMethodToBeChecked(t, className); // original
+    if (FindMethodSymbol(t.lx, methodName, className) == -1 && FindClassSymbol(t.lx, className) == -1) {
+        InsertMethodToBeChecked(t, className);
+    }
+    // till here
 
     char toBeCheckedClassName[128];
-    strcpy(toBeCheckedClassName, t.lx);
+    // strcpy(toBeCheckedClassName, t.lx);
+    strcpy(toBeCheckedClassName, getSymbolType(t.lx, methodName, className));
+
+    if (FindClassSymbol(t.lx, className) == -1) {
+        strcpy(toBeCheckedClassName, getSymbolType(t.lx, methodName, className));
+    }
 
     t = PeekNextToken();
     if (t.tp == ERR) {
@@ -1104,6 +1111,11 @@ ParserInfo operand(char* methodName, char* className) {
                 return ParseError(t, idExpected);
             }
 
+            // if (!strcmp(t.lx, "appendChar")) {
+            //     printf("entered\n");
+            //     printf("methodToBeCheckedClassName: %s\n", methodToBeCheckedClassName);
+            // }
+
             InsertMethodToBeChecked(t, methodToBeCheckedClassName);
 
             t = PeekNextToken();
@@ -1164,8 +1176,8 @@ ParserInfo operand(char* methodName, char* className) {
 }
 
 int InitParser(char* file_name) {
-    f = fopen(file_name, "r");
-    if (f == 0) {
+    f1 = fopen(file_name, "r");
+    if (f1 == 0) {
         return 0;
     }
 
@@ -1257,8 +1269,8 @@ ParserInfo Parse() {
 }
 
 int StopParser() {
-    if (f != 0) {
-        fclose(f);
+    if (f1 != 0) {
+        fclose(f1);
 
         return 1;
     }

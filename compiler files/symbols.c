@@ -24,14 +24,14 @@ Date Work Commenced:
 const char* JackLibrary[] = {"Math", "String", "Array", "Output", "Screen", "Keyboard", "Memory", "Sys"};
 
 // Jack Library Functions
-const char* MathFunctions[] = {"abs", "multiply", "divide", "max", "min", "sqrt"};
-const char* StringFunctions[] = {"new", "dispose", "length", "charAt", "setCharAt", "append", "erase", "intValue", "setInt", "backSpace"};
-const char* ArrayFunctions[] = {"new", "dispose", "length", "charAt", "setCharAt", "append", "erase", "intValue", "setInt", "backSpace"};
+const char* MathFunctions[] = {"abs", "multiply", "divide", "min", "max", "sqrt"};
+const char* StringFunctions[] = {"new", "dispose", "length", "charAt", "setCharAt", "appendChar", "eraseLastChar", "intValue", "setInt", "backSpace", "doubleQuote", "newLine"};
+const char* ArrayFunctions[] = {"new", "dispose"};
 const char* OutputFunctions[] = {"moveCursor", "printChar", "printString", "printInt", "println", "backSpace"};
-const char* ScreenFunctions[] = {"clearScreen", "setColor", "drawPixel", "drawLine", "drawRectangle", "drawCircle", "drawTriangle"};
+const char* ScreenFunctions[] = {"clearScreen", "setColor", "drawPixel", "drawLine", "drawRectangle", "drawCircle"};
 const char* KeyboardFunctions[] = {"keyPressed", "readChar", "readLine", "readInt"};
 const char* MemoryFunctions[] = {"peek", "poke", "alloc", "deAlloc"};
-const char* SysFunctions[] = {"halt", "error", "wait", "output", "input"};
+const char* SysFunctions[] = {"halt", "error", "wait"};
 
 classSymbol St[100];  // class symbol table
 int ns;               // number of symbols in the class table
@@ -41,6 +41,12 @@ MethodToBeChecked methodToBeChecked[128];
 int methodToBeCheckedCounter = 0;
 
 char* getSymbolType(char* name, char* methodName, char* className) {
+    for (int i = 0; i < sizeof(JackLibrary) / sizeof(char*); i++) {
+        if (!strcmp(JackLibrary[i], name)) {
+            return name;
+        }
+    }
+
     int classIndex = FindClass(className);
     int methodIndex = FindMethod(className, methodName);
 
@@ -71,11 +77,11 @@ void InsertMethodToBeChecked(Token t, char* className) {
 }
 
 ParserInfo checkMethodToBeChecked() {
-    printf("checking method to be checked\n");
-    printf("methodToBeCheckedCounter: %d\n", methodToBeCheckedCounter);
-    for (int i = 0; i < methodToBeCheckedCounter; i++) {
-        printf("methodToBeChecked[%d]: %s\n", i, methodToBeChecked[i].tk.lx);
-    }
+    // printf("checking method to be checked\n");
+    // printf("methodToBeCheckedCounter: %d\n", methodToBeCheckedCounter);
+    // for (int i = 0; i < methodToBeCheckedCounter; i++) {
+    //     printf("methodToBeChecked[%d]: %s, line: %d\n", i, methodToBeChecked[i].tk.lx, methodToBeChecked[i].tk.ln);
+    // }
     ParserInfo pi;
     if (methodToBeCheckedCounter == 0) {
         pi.er = none;
@@ -83,12 +89,19 @@ ParserInfo checkMethodToBeChecked() {
     }
 
     for (int i = 0; i < methodToBeCheckedCounter; i++) {
-        printf("i is %d\n", i);
         pi.tk = methodToBeChecked[i].tk;
         pi.er = undecIdentifier;
 
+        for (int j = 0; j < sizeof(JackLibrary) / sizeof(char*); j++) {
+            if (!strcmp(JackLibrary[j], methodToBeChecked[i].tk.lx)) {
+                pi.er = none;
+                break;
+            }
+        }
+        if (pi.er != undecIdentifier) {
+            continue;
+        }
         if (!strcmp(methodToBeChecked[i].className, "")) {
-            printf("path 1\n");
             // printf("methodToBeChecked[%d].className: %s\n", i, methodToBeChecked[i].className);
             for (int j = 0; j < ns; j++) {
                 if (!strcmp(St[j].name, methodToBeChecked[i].tk.lx)) {
@@ -215,11 +228,11 @@ ParserInfo checkMethodToBeChecked() {
                 }
             }
 
-            printf("path 2\n");
-            printf("methodToBeChecked[%d].className: %s\n", i, methodToBeChecked[i].className);
+            if (FindClass(methodToBeChecked[i].tk.lx) != -1) {
+                pi.er = none;
+                continue;
+            }
             int classIndex = FindClass(methodToBeChecked[i].className);
-            printf("classIndex: %d\n", classIndex);
-            printf("methodToBeChecked[%d].tk.lx: %s\n", i, methodToBeChecked[i].tk.lx);
 
             for (int j = 0; j < St[classIndex].nm; j++) {
                 if (!strcmp(St[classIndex].methods[j].name, methodToBeChecked[i].tk.lx)) {
